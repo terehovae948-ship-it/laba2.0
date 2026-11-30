@@ -124,7 +124,7 @@ void adventure(User* u, int* current_day, int* current_hour) {
 		if (needNewMap == 1) {
 			free_ent(entity);
 			create(&m, u);
-			entity = create_ent(m.height, m.width, m.location, &ent_count);
+			entity = create_ent(m.height, m.width, m.location, &ent_count, distanse);
 			needNewMap = 0;
 		}
 
@@ -199,6 +199,7 @@ void adventure(User* u, int* current_day, int* current_hour) {
 						printf("Ура, объект сломлен!\n");
 						add_item_to_inventory(u, target->drop_item_id);
 					}
+
 				}
 				else {
 					hurt = u->attack - (target->defense / 2);
@@ -221,6 +222,13 @@ void adventure(User* u, int* current_day, int* current_hour) {
 						u->gold += 20;
 					}
 				}
+			}
+			if (u->stamina <= 0 || u->hp <= 0) {
+				game = 0;
+				lose = 1;
+				u->gold = u->gold / 2;
+				u->hp = 10;
+				continue;
 			}
 			_getch();
 		}

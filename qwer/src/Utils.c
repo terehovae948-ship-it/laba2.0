@@ -184,6 +184,7 @@ void slepp(User* u, int* day, int* hour) {
 	}
 	printf("Всё, отбой, восстанавливаем силы\n");
 	u->stamina = u->max_stamina;
+	u->hp = u->max_hp;
 	*day += 1;
 	*hour = 8;
 	printf("Ты проспал всю ночь. Сейчас %d день %d часов\n", *day, *hour);
