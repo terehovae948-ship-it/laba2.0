@@ -221,7 +221,7 @@ void adventure(User* u, int* current_day, int* current_hour) {
 			}
 			distanse++;
 			needNewMap = 1;
-			if (rand() % 100 < 20) {
+			if (rand() % 100 < 100) {
 				found = 1;
 			}
 		}

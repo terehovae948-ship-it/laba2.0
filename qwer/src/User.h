@@ -10,6 +10,8 @@ typedef struct {
     int userH, userW;
     int inventory[10];
     int relic;
+    int attack;
+    int defense;
 } User;
 
 enum Relic {
