@@ -2,6 +2,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "Utils.h"
+#include "Entity.h"
 
 void free_(map* m) {
 	if (m->maap != NULL) {
@@ -36,18 +37,11 @@ void create(map* m, User* u) {
 				m->maap[h][w] = wall;
 			}
 			else {
-				if (rand() % 5 == 0 && m->location == 1) {
-					m->maap[h][w] = 'T';
-				}
-				else if (rand() % 5 == 0 && m->location == 0) {
-					m->maap[h][w] = 'R';
-				}
-				else {
-					m->maap[h][w] = empty;
+				m->maap[h][w] = empty;
 				}
 			}
 		}
-	}
+
 	u->userH = 1;
 	u->userW = 1;
 	m->maap[u->userH][u->userW] = empty;
@@ -69,7 +63,7 @@ void create(map* m, User* u) {
 	m->maap[fireH][fireW] = fier;
 }
 
-void draw(const map* m, User* u, int distance, int* current_hour) {
+void draw(const map* m, User* u, int distance, int* current_hour, Entity* entity, int ent_count) {
 	system("cls");
 	if (m->location == 1) {
 		printf("Ты забрёл в лес %d * %d метров. Ты уже в %d км от дома! Ходить на wasd. Для выхода встань на 'K' и нажми Q\n", m->height, m->width, distance);
@@ -80,8 +74,12 @@ void draw(const map* m, User* u, int distance, int* current_hour) {
 
 	for (int h = 0; h < m->height; h++) {
 		for (int w = 0; w < m->width; w++) {
+			Entity* ent = ent_at(entity, ent_count, h, w);
 			if (h == u->userH && w == u->userW) {
 				printf("%c", user);
+			}
+			else if (ent != NULL) {
+				printf("%c", ent->symbol);
 			}
 			else {
 				printf("%c", m->maap[h][w]);
@@ -110,6 +108,9 @@ void adventure(User* u, int* current_day, int* current_hour) {
 	m.maap = NULL;
 	m.location = 1;
 
+	Entity* entity = NULL;
+	int ent_count = 0;
+
 	int needNewMap = 1;
 	int game = 1;
 	int distanse = 1;
@@ -121,11 +122,13 @@ void adventure(User* u, int* current_day, int* current_hour) {
 
 	while (game == 1) {
 		if (needNewMap == 1) {
+			free_ent(entity);
 			create(&m, u);
+			entity = create_ent(m.height, m.width, m.location, &ent_count);
 			needNewMap = 0;
 		}
 
-		draw(&m, u, distanse, current_hour);
+		draw(&m, u, distanse, current_hour, entity, ent_count);
 		if (found == 1) {
 			found = 0;
 			found_relic = rand() % 3;
@@ -169,66 +172,117 @@ void adventure(User* u, int* current_day, int* current_hour) {
 			game = 0;
 		}
 
-		if (m.maap[nextH][nextW] != wall && m.maap[nextH][nextW] != 'R' && m.maap[nextH][nextW] != 'T') {
-			u->userH = nextH;
-			u->userW = nextW;
-			if (u->relic == Ring_of_stingy) {
-				u->stamina -= 2;
+		Entity* target = ent_at(entity, ent_count, nextH, nextW);
+		if (target != NULL) {
+			if (target->type == Ent_heal) {
+				u->hp += 20;
+				u->stamina += 20;
+				if (u->hp > u->max_hp) {
+					u->hp = u->max_hp;
+				}
+				if (u->stamina > u->max_stamina) {
+					u->stamina = u->max_stamina;
+				}
+
+				target->is_alive = 0;
+				printf("Ты съел целебную траву! +20 HP.\n");
+
 			}
 			else {
-				u->stamina -= 1;
+				u->stamina -= 2;
+				int hurt;
+				if (target->type == Ent_rook || target->type == Ent_tree) {
+					target->hp -= u->attack;
+					if (target->hp <= 0) {
+						target->is_alive = 0;
+						printf("Ура, объект сломлен!\n");
+						add_item_to_inventory(u, target->drop_item_id);
+					}
+				}
+				else {
+					hurt = u->attack - (target->defense / 2);
+					if (hurt < 1) {
+						hurt = 1;
+					}
+					target->hp -= hurt;
+
+					hurt = target->attack - (u->defense / 2);
+					if (hurt < 1) {
+						hurt = 1;
+					}
+					u->hp -= hurt;
+
+					if (target->hp <= 0) {
+						target->is_alive = 0;
+						printf("Ура, монстр побеждён!\n");
+						u->gold += 20;
+					}
+				}
 			}
-			if (u->stamina <= 0) {
-				game = 0;
-				lose = 1;
-				u->gold = u->gold / 2;
-				continue;
-			}
+			_getch();
+		}
+
+		else if (m.maap[nextH][nextW] != wall || m.maap[nextH][nextW] != 'M' || m.maap[nextH][nextW] != 'R' || m.maap[nextH][nextW] != 'T') {
+				u->userH = nextH;
+				u->userW = nextW;
+				if (u->relic == Ring_of_stingy) {
+					u->stamina -= 2;
+				}
+				else {
+					u->stamina -= 1;
+				}
+				if (u->stamina <= 0 || u->hp <= 0) {
+					game = 0;
+					lose = 1;
+					u->gold = u->gold / 2;
+					u->hp = 10;
+					continue;
+				}
 		}
 
 		if (m.maap[u->userH][u->userW] == Exit) {
-			if (u->relic == Fast_boots) {
-				u->stamina -= 1;
-			}
-			else if (u->relic == Recover_Armlet) {
-				u->stamina += 10;
-			}
-			else {
-				u->stamina -= 5;
-			}
-			*current_hour += 1;
-			if (*current_hour >= 24) {
-				*current_day += *current_hour / 24;
-				*current_hour = *current_hour % 24;
-			}
-			if (u->stamina <= 0 || *current_hour == 2) {
-				game = 0;
-				lose = 1;
-				u->gold = u->gold / 2;
-				continue;
-			}
-			if (m.location == 1) {
-				m.location = 0;
-			}
-			else {
-				m.location = 1;
-			}
-			if (u->relic == Ring_of_stingy) {
-				u->gold += coefficient_gold * distanse * 2;
-			}
-			else {
-				u->gold += coefficient_gold * distanse;
-			}
-			distanse++;
-			needNewMap = 1;
-			if (rand() % 100 < 100) {
-				found = 1;
-			}
+				if (u->relic == Fast_boots) {
+					u->stamina -= 1;
+				}
+				else if (u->relic == Recover_Armlet) {
+					u->stamina += 10;
+				}
+				else {
+					u->stamina -= 5;
+				}
+				*current_hour += 1;
+				if (*current_hour >= 24) {
+					*current_day += *current_hour / 24;
+					*current_hour = *current_hour % 24;
+				}
+				if (u->stamina <= 0 || *current_hour == 2) {
+					game = 0;
+					lose = 1;
+					u->gold = u->gold / 2;
+					continue;
+				}
+				if (m.location == 1) {
+					m.location = 0;
+				}
+				else {
+					m.location = 1;
+				}
+				if (u->relic == Ring_of_stingy) {
+					u->gold += coefficient_gold * distanse * 2;
+				}
+				else {
+					u->gold += coefficient_gold * distanse;
+				}
+				distanse++;
+				needNewMap = 1;
+				if (rand() % 100 < 100) {
+					found = 1;
+				}
 		}
 	}
-
-	free_(&m);
 	if (lose == 1) {
-		printf("О нет, ты свалился в обморок от бессилия! Благо, добрые люди дотащили тебя домой, но половину твоего золота, увы, нет\n");
+		printf("О нет, ты свалился в обморок! Благо, добрые люди дотащили тебя домой, но половину твоего золота, увы, нет\n");
 	}
+	free_(&m);
+	free_ent(entity);
 }

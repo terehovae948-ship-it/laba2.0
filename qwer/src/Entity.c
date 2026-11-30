@@ -1,4 +1,5 @@
 #include "Entity.h"
+#include "Map.h"
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -21,7 +22,7 @@ Entity* create_ent(int h, int w, int location, int* count) {
 		do {
 			ent[i].h = rand() % (h - 2) + 1;
 			ent[i].w = rand() % (w - 2) + 1;
-		} while (ent[i].h == 1 && ent[i].w == 1);
+		} while (ent[i].h == 1 && ent[i].w == 1 || ent[i].h && ent[i].w == Exit || ent[i].h && ent[i].w == fier);
 
 		int chance = rand() % 100;
 		if (location == 1) {
@@ -30,12 +31,6 @@ Entity* create_ent(int h, int w, int location, int* count) {
 				ent[i].symbol = 'T';
 				ent[i].max_hp = 10;
 				ent[i].drop_item_id = 1;
-			}
-			else if (chance < 70) {
-				ent[i].type = Ent_seed;
-				ent[i].symbol = '*';
-				ent[i].max_hp = 1;
-				ent[i].drop_item_id = 3;
 			}
 			else if (chance < 85) {
 				ent[i].type = Ent_heal;
@@ -48,6 +43,7 @@ Entity* create_ent(int h, int w, int location, int* count) {
 				ent[i].max_hp = 20;
 				ent[i].attack = 10;
 				ent[i].drop_item_id = 8;
+				ent[i].defense = 4;
 			}
 		}
 		else {
@@ -79,11 +75,12 @@ Entity* ent_at(Entity* entity, int count, int h, int w) {
 			return &entity[i];
 		}
 	}
+	return NULL;
 }
 
-void free_entities(Entity* entity) {
+void free_ent(Entity* entity) {
 	if (entity != NULL) {
-		printf("Память сущностей по адресу %p освобождена\n", (void*)entity);
 		free(entity);
+		printf("Память сущностей по адресу %p освобождена\n", (void*)entity);
 	}
 }

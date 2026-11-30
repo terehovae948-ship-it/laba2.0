@@ -4,7 +4,6 @@
 enum EntityType {
 	Ent_tree = 1,
 	Ent_rook,
-	Ent_seed,
 	Ent_heal,
 	Ent_monstr
 };
@@ -18,11 +17,12 @@ typedef struct  {
 	int attack;
 	int drop_item_id;
 	int is_alive;
+	int defense;
 
 } Entity;
 
 Entity* create_ent(int h, int w, int location, int* count);
 Entity* ent_at(Entity* entity, int count, int h, int w);
-void free_ent(Entity* entntity);
+void free_ent(Entity* entity);
 
 #endif

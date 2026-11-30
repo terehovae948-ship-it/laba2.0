@@ -187,6 +187,8 @@ User* create_user(User* curr_u) {
 	u->userH = 1;
 	u->userW = 1;
 	u->relic = No_relic;
+	u->attack = 5;
+	u->defense = 2;
 
 	return u;
 }
@@ -207,4 +209,16 @@ void user_card(const User* u, int day, int hour) {
 	printf("Сейчас %d день, %d час\n", day, hour);
 	case_3(u);
 	printf("-----------------------------\n");
+}
+
+void add_item_to_inventory(User* u, int item_id) {
+	if (item_id <= 0) return;
+	for (int i = 0; i < 10; i++) {
+		if (u->inventory[i] == 0) {
+			u->inventory[i] = item_id;
+			printf("Ты получил: %s!\n", item_names[item_id]);
+			return;
+		}
+	}
+	printf("Инвентарь полон! Предмет безвести потерян...\n");
 }

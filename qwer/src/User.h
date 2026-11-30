@@ -29,4 +29,5 @@ void find_item(const User* u);
 User* create_user(User* curr_u);
 void free_u(User* u);
 void user_card(const User* u, int day, int hour);
+void add_item_to_inventory(User* u, int item_id);
 #endif
