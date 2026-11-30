@@ -193,6 +193,7 @@ void adventure(User* u, int* current_day, int* current_hour) {
 				int hurt;
 				if (target->type == Ent_rook || target->type == Ent_tree) {
 					target->hp -= u->attack;
+					printf("Ты нанёс камню %d урона\n", u->attack);
 					if (target->hp <= 0) {
 						target->is_alive = 0;
 						printf("Ура, объект сломлен!\n");
@@ -205,12 +206,14 @@ void adventure(User* u, int* current_day, int* current_hour) {
 						hurt = 1;
 					}
 					target->hp -= hurt;
+					printf("Ты нанёс монстру %d урона!\n", hurt);
 
 					hurt = target->attack - (u->defense / 2);
 					if (hurt < 1) {
 						hurt = 1;
 					}
 					u->hp -= hurt;
+					printf("Но и он нанёс тебе %d урона...\n", hurt);
 
 					if (target->hp <= 0) {
 						target->is_alive = 0;
@@ -222,7 +225,7 @@ void adventure(User* u, int* current_day, int* current_hour) {
 			_getch();
 		}
 
-		else if (m.maap[nextH][nextW] != wall || m.maap[nextH][nextW] != 'M' || m.maap[nextH][nextW] != 'R' || m.maap[nextH][nextW] != 'T') {
+		else if (m.maap[nextH][nextW] != wall) {
 				u->userH = nextH;
 				u->userW = nextW;
 				if (u->relic == Ring_of_stingy) {
