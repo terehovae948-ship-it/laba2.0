@@ -130,6 +130,15 @@ void adventure(User* u, int* current_day, int* current_hour) {
 		if (needNewMap == 1) {
 			free_ent(entity);
 			create(&m, u);
+			if (distanse % 3 == 0) {
+				for (int h = 0; h < m.height; h++) {
+					for (int w = 0; w < m.width; w++) {
+						if (m.maap[h][w] == Exit) {
+							m.maap[h][w] = 'X';
+						}
+					}
+				}
+			}
 			entity = create_ent(m.height, m.width, m.location, &ent_count, distanse);
 			needNewMap = 0;
 		}
@@ -230,13 +239,30 @@ void adventure(User* u, int* current_day, int* current_hour) {
 
 					if (target->hp <= 0) {
 						target->is_alive = 0;
-						printf("Ура, монстр побеждён!\n");
-						u->gold += 20;
-						kill += 1;
-						if (rand() % 100 < 10) {
-							printf("АФИГЕТЬ!!! Ты нашёл в шкуре этого монстра неведомой красоты кристал! Повезло.");
-							add_item_to_inventory(u, 10);
-							reward += 1;
+						if (target->type == Ent_boss) {
+							printf("АФИГЕЕЕТЬ!!! Ты завалил босса этажа! Эта битва была легендарной.\n");
+							printf("А ещё в его трупе ты нашёл древний свиток и мнооооого золота. Всё в дом, всё в дом.\n");
+							u->gold += 100 * distanse;
+							add_item_to_inventory(u, target->drop_item_id);
+							s_reward += 1;
+							kill += 1;
+							for (int h = 0; h < m.height; h++) {
+								for (int w = 0; w < m.width; w++) {
+									if (m.maap[h][w] == 'X') {
+										m.maap[h][w] = Exit;
+									}
+								}
+							}
+						}
+						else {
+							printf("Ура, монстр побеждён!\n");
+							u->gold += 20;
+							kill += 1;
+							if (rand() % 100 < 10) {
+								printf("АФИГЕТЬ! Ты нашёл в шкуре этого монстра неведомой красоты кристал! Повезло.\n");
+								add_item_to_inventory(u, 10);
+								reward += 1;
+							}
 						}
 					}
 				}
@@ -251,7 +277,7 @@ void adventure(User* u, int* current_day, int* current_hour) {
 			_getch();
 		}
 
-		else if (m.maap[nextH][nextW] != wall) {
+		else if (m.maap[nextH][nextW] != wall || m.maap[nextH][nextW] != 'X') {
 				u->userH = nextH;
 				u->userW = nextW;
 				if (u->relic == Ring_of_stingy) {

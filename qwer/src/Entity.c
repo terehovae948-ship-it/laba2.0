@@ -4,6 +4,7 @@
 #include <stdlib.h>
 
 Entity* create_ent(int h, int w, int location, int* count, int distance) {
+	int need_boss = 1;
 	int area = (h - 2) * (w - 2);
 	*count = area / 10;
 	if (*count < 2) {
@@ -29,7 +30,7 @@ Entity* create_ent(int h, int w, int location, int* count, int distance) {
 			if (chance < 45) {
 				ent[i].type = Ent_tree;
 				ent[i].symbol = 'T';
-				ent[i].max_hp = 10 + distance*coef_anger;
+				ent[i].max_hp = 10 + distance * coef_anger;
 				ent[i].drop_item_id = 1;
 			}
 			else if (chance < 85) {
@@ -42,7 +43,6 @@ Entity* create_ent(int h, int w, int location, int* count, int distance) {
 				ent[i].symbol = 'M';
 				ent[i].max_hp = 20 + distance * coef_anger;
 				ent[i].attack = 10 + distance * coef_anger;
-				ent[i].drop_item_id = 8;
 				ent[i].defense = 4 + distance * coef_anger;
 			}
 		}
@@ -58,7 +58,17 @@ Entity* create_ent(int h, int w, int location, int* count, int distance) {
 				ent[i].symbol = 'M';
 				ent[i].max_hp = 20 + distance * coef_anger;
 				ent[i].attack = 10 + distance * coef_anger;
+				ent[i].defense = 4 + distance * coef_anger;
 			}
+		}
+		if (distance % 3 == 0 && need_boss == 1) {
+			ent[i].type = Ent_boss;
+			ent[i].symbol = 'B';
+			ent[i].max_hp = (20 + distance * coef_anger) * 3;
+			ent[i].attack = (10 + distance * coef_anger) * 3;
+			ent[i].defense = (4 + distance * coef_anger) * 3;
+			ent[i].drop_item_id = 11;
+			need_boss = 0;
 		}
 		ent[i].hp = ent[i].max_hp;
 	}

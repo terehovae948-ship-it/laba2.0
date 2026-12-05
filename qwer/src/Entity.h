@@ -7,7 +7,8 @@ enum EntityType {
 	Ent_tree = 1,
 	Ent_rook,
 	Ent_heal,
-	Ent_monstr
+	Ent_monstr,
+	Ent_boss
 };
 
 typedef struct  {

@@ -187,7 +187,7 @@ User* create_user(User* curr_u) {
 	u->userH = 1;
 	u->userW = 1;
 	u->relic = No_relic;
-	u->attack = 10;
+	u->attack = 100;
 	u->defense = 2;
 
 	return u;
