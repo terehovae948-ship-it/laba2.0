@@ -119,6 +119,12 @@ void adventure(User* u, int* current_day, int* current_hour) {
 	int found_relic;
 	char relic_name[3][50] = { "Кольцо Жадности", "Сапоги-Скороходы", "Браслет Восстановления" };
 	char explain[3][60] = { "Золото Х2, но за шаг -2 стамины", "Смена этажа: -1 стамина", "При смене этажа +10 стамины" };
+	int gold = 0;
+	int rook = 0;
+	int tree = 0;
+	int reward = 0;
+	int s_reward = 0;
+	int kill = 0;
 
 	while (game == 1) {
 		if (needNewMap == 1) {
@@ -198,6 +204,12 @@ void adventure(User* u, int* current_day, int* current_hour) {
 						target->is_alive = 0;
 						printf("Ура, объект сломлен!\n");
 						add_item_to_inventory(u, target->drop_item_id);
+						if (target->type == 1) {
+							tree += 1;
+						}
+						else {
+							rook += 1;
+						}
 					}
 
 				}
@@ -220,6 +232,12 @@ void adventure(User* u, int* current_day, int* current_hour) {
 						target->is_alive = 0;
 						printf("Ура, монстр побеждён!\n");
 						u->gold += 20;
+						kill += 1;
+						if (rand() % 100 < 10) {
+							printf("АФИГЕТЬ!!! Ты нашёл в шкуре этого монстра неведомой красоты кристал! Повезло.");
+							add_item_to_inventory(u, 10);
+							reward += 1;
+						}
 					}
 				}
 			}
@@ -296,4 +314,5 @@ void adventure(User* u, int* current_day, int* current_hour) {
 	}
 	free_(&m);
 	free_ent(entity);
+	save_adventure(u, *current_day, distanse, gold, rook, tree, reward, s_reward, kill);
 }

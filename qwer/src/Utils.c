@@ -5,12 +5,12 @@
 
 int current_day = 1;
 int current_hour = 8;
-char item_names[10][15];
+char item_names[10][17];
 
 void load_item_names(void) {
 	int count = 0;
 	int id;
-	char name[15];
+	char name[17];
 	FILE* file = fopen("items.txt", "r");
 	if (file == NULL) {
 		printf("А такого файлика-то нет. Ну ладно, так уж и быть, по стандарту тебе что-нибудь оформим.\n");
@@ -23,9 +23,9 @@ void load_item_names(void) {
 		printf("Оформленно.\n");
 		return;
 	}
-	while (count < 10 && fscanf(file, "%d %[^\n]", &id, name) == 2) {
-		if (id >= 0 && id < 10) {
-			strncpy(item_names[id], name, 14);
+	while (count < 12 && fscanf(file, "%d %[^\n]", &id, name) == 2) {
+		if (id >= 0 && id < 12) {
+			strncpy(item_names[id], name, 17);
 			count++;
 		}
 	}
@@ -188,4 +188,26 @@ void slepp(User* u, int* day, int* hour) {
 	*day += 1;
 	*hour = 8;
 	printf("Ты проспал всю ночь. Сейчас %d день %d часов\n", *day, *hour);
+}
+
+void save_adventure(const User* u, int day, int floor, int gold, int rook, int tree, int reward, int s_reward, int kill) {
+	FILE* diary = fopen("diary.txt", "a");
+	if (diary == NULL) {
+		printf("Не удалось открыть diary.txt для записи отчёта.\n");
+		return;
+	}
+
+	fprintf(diary, "=== Отчёт о вылазке ===\n");
+	fprintf(diary, "Фермер: %s | День: %d\n", u->name, day);
+	fprintf(diary, "Достигнутый этаж (км от дома): %d\n", floor);
+	fprintf(diary, "Победил монстров: %d\n", kill);
+	fprintf(diary, "Добыто золота: %d \n", gold);
+	fprintf(diary, "Добыто камня: %d \n", rook);
+	fprintf(diary, "Добыто дерева: %d \n", tree);
+	fprintf(diary, "Добыто трофеев: %d \n", reward);
+	fprintf(diary, "Добыто особых трофеев: %d \n", s_reward);
+	fprintf(diary, "=== Конец отчёта ===\n");
+
+
+	fclose(diary);
 }

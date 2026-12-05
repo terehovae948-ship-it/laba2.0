@@ -13,7 +13,7 @@ void case_3(const User* u) {
 	printf("Вот ваш инвентарь: \n");
 	for (int num = 0; num < 10; num++)
 	{
-		if (num >= 0 && num < 10) {
+		if (num >= 0 && num < 12) {
 			printf("%d слот -- %s \n", num + 1, item_names[u->inventory[num]]);
 		}
 	}
@@ -187,7 +187,7 @@ User* create_user(User* curr_u) {
 	u->userH = 1;
 	u->userW = 1;
 	u->relic = No_relic;
-	u->attack = 5;
+	u->attack = 10;
 	u->defense = 2;
 
 	return u;
