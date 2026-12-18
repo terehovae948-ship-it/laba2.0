@@ -20,7 +20,8 @@
 	 Find_name,
 	 Write_diary,
 	 NPC_were,
-	 Trip
+	 Trip,
+	 Save_user
 };
 
 extern int current_day;

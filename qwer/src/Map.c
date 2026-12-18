@@ -277,7 +277,7 @@ void adventure(User* u, int* current_day, int* current_hour) {
 			_getch();
 		}
 
-		else if (m.maap[nextH][nextW] != wall || m.maap[nextH][nextW] != 'X') {
+		else if (m.maap[nextH][nextW] != wall && m.maap[nextH][nextW] != 'X') {
 				u->userH = nextH;
 				u->userW = nextW;
 				if (u->relic == Ring_of_stingy) {

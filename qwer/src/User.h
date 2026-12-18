@@ -1,5 +1,20 @@
 #ifndef user_h
 #define user_h
+
+typedef struct {
+    int step;
+    int res;
+    int heal;
+    int kils;
+    int kilsB;
+    int find_relic;
+    int max_flor;
+    int max_damag_to_m;
+    int max_damag_to_u;
+    int max_sec_flor;
+    int max_sec_game;
+} Stats;
+
 typedef struct {
     char name[32];
     int hp;
@@ -12,6 +27,7 @@ typedef struct {
     int relic;
     int attack;
     int defense;
+    Stats stats;
 } User;
 
 enum Relic {
@@ -30,4 +46,5 @@ User* create_user(User* curr_u);
 void free_u(User* u);
 void user_card(const User* u, int day, int hour);
 void add_item_to_inventory(User* u, int item_id);
+void save_user(const User* u, const char*);
 #endif

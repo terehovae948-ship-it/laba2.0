@@ -222,3 +222,35 @@ void add_item_to_inventory(User* u, int item_id) {
 	}
 	printf("Инвентарь полон! Предмет безвести потерян...\n");
 }
+
+void save_user(const User* u, const char* file_name) {
+	if (u == NULL) {
+		printf("Как ты можешь сохранить персонажа, если его не существует?\n");
+		return;
+	}
+
+	FILE* file = fopen(file_name, "w");
+	if (file == NULL) {
+		printf("Не удалось открыть файл %s для записи.\n", file_name);
+		return;
+	}
+
+	fprintf(file, "Имя: %s\n", u->name);
+	fprintf(file, "HP: щас:%d, было:%d\n", u->hp, u->max_hp);
+	fprintf(file, "Выносливость:щас:%d, было:%d\n", u->stamina, u->max_stamina);
+	fprintf(file, "Золото: %d\n", u->gold);
+	fprintf(file, "Время: %d день, %d час\n", current_day, current_hour);
+	fprintf(file, "Инвентарь:\n");
+	for (int num = 0; num < 10; num++)
+	{
+		fprintf(file, "%d слот -- %s \n", num + 1, item_names[u->inventory[num]]);
+	}
+	fprintf(file, "Убито чудовищ: %d\n",u->stats.kils);
+	fprintf(file, "Убито босов: %d\n", u->stats.kilsB);
+	fprintf(file, "Добыто ресурсов: %d\n", u->stats.res);
+	fprintf(file, "Найдено реликвий: %d\n", u->stats.find_relic);
+	fprintf(file, "Max км от дома: %d\n", u->stats.max_flor);
+
+	fclose(file);
+	printf("Персонаж и статистика сохранены в %s!\n", file_name);
+}
