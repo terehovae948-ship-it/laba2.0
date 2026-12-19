@@ -126,6 +126,8 @@ void adventure(User* u, int* current_day, int* current_hour) {
 	int s_reward = 0;
 	int kill = 0;
 
+	time_t floor_start = time(NULL);
+
 	while (game == 1) {
 		if (needNewMap == 1) {
 			free_ent(entity);
@@ -140,6 +142,7 @@ void adventure(User* u, int* current_day, int* current_hour) {
 				}
 			}
 			entity = create_ent(m.height, m.width, m.location, &ent_count, distanse);
+			floor_start = time(NULL);
 			needNewMap = 0;
 		}
 
@@ -307,6 +310,10 @@ void adventure(User* u, int* current_day, int* current_hour) {
 		}
 
 		if (m.maap[u->userH][u->userW] == Exit) {
+			int spent = (int)(time(NULL) - floor_start);
+			if (spent > u->stats.max_sec_flor) {
+				u->stats.max_sec_flor = spent;
+			}
 				if (u->relic == Fast_boots) {
 					u->stamina -= 1;
 				}
@@ -348,6 +355,10 @@ void adventure(User* u, int* current_day, int* current_hour) {
 	}
 	if (lose == 1) {
 		printf("О нет, ты свалился в обморок! Благо, добрые люди дотащили тебя домой, но половину твоего золота, увы, нет\n");
+	}
+	int last_spent = (int)(time(NULL) - floor_start);
+	if (last_spent > u->stats.max_sec_flor) {
+		u->stats.max_sec_flor = last_spent;
 	}
 	u->stats.max_flor = distanse;
 	free_(&m);

@@ -14,9 +14,11 @@ void load_item_names();
 
 int main()
 {
+	srand((unsigned int)time(NULL));
 	int current_day = 1;
 	int current_hour = 8;
 	User* u = NULL;
+	time_t session_start = time(NULL);
 	SetConsoleCP(65001);
 	SetConsoleOutputCP(65001);
 	int user_action;
@@ -42,7 +44,11 @@ int main()
 			printf("Пока! \n");
 			exit(0);
 		case User_create:
+			if (u != NULL) {
+				u->stats.max_sec_game += (int)(time(NULL) - session_start);
+			}
 			u = create_user(u);
+			session_start = time(NULL);
 			break;
 		case User_card:
 			user_card(u, current_day, current_hour);
@@ -100,10 +106,18 @@ int main()
 			adventure(u, &current_day, &current_hour);
 			break;
 		case Save_user:
-			save_user(u, current_day, current_hour);
+			if (u != NULL) {
+				u->stats.max_sec_game += (int)(time(NULL) - session_start);
+				session_start = time(NULL);
+				save_user(u, current_day, current_hour);
+			}
 			break;
 		case Load_user:
+			if (u != NULL) {
+				u->stats.max_sec_game += (int)(time(NULL) - session_start);
+			}
 			u = load_user(u, &current_day, &current_hour);
+			session_start = time(NULL);
 			break;
 		default:
 			printf("Ты по-моему чё-то перепутал... \n");

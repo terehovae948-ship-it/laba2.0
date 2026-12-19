@@ -144,6 +144,20 @@ void find_item(const User* u) {
 
 void free_u(User* u) {
 	if (u != NULL) {
+		printf("\n========================================\n");
+		printf("ИТОГОВАЯ СТАТИСТИКА ФЕРМЕРА: %s\n", u->name);
+		printf("========================================\n");
+		printf("Убито чудовищ: %d\n", u->stats.kils);
+		printf("Убито боссов: %d\n", u->stats.kilsB);
+		printf("Добыто ресурсов: %d\n", u->stats.res);
+		printf("Найдено аптечек: %d\n", u->stats.heal);
+		printf("Max км от дома: %d\n", u->stats.max_flor);
+		printf("Пройдено шагов: %d\n", u->stats.step);
+		printf("Max нанесённый урон: %d\n", u->stats.max_damag_to_m);
+		printf("Max полученный урон: %d\n", u->stats.max_damag_to_u);
+		printf("Max время на этаже: %d сек.\n", u->stats.max_sec_flor);
+		printf("Общее время в игре: %d сек.\n", u->stats.max_sec_game);
+		printf("========================================\n");
 		free(u);
 		printf("Память структуры по адресу %p освобождена\n", (void*)u);
 	}
