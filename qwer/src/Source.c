@@ -100,7 +100,10 @@ int main()
 			adventure(u, &current_day, &current_hour);
 			break;
 		case Save_user:
-			save_user(u, "save.txt");
+			save_user(u, current_day, current_hour);
+			break;
+		case Load_user:
+			u = load_user(u, &current_day, &current_hour);
 			break;
 		default:
 			printf("Ты по-моему чё-то перепутал... \n");

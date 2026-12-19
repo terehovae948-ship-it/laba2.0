@@ -223,11 +223,14 @@ void add_item_to_inventory(User* u, int item_id) {
 	printf("Инвентарь полон! Предмет безвести потерян...\n");
 }
 
-void save_user(const User* u, const char* file_name) {
+void save_user(const User* u, int day, int hour) {
 	if (u == NULL) {
 		printf("Как ты можешь сохранить персонажа, если его не существует?\n");
 		return;
 	}
+
+	char file_name[100];
+	sprintf(file_name, "save_%s_d%d_h%d.txt", u->name, day, hour);
 
 	FILE* file = fopen(file_name, "w");
 	if (file == NULL) {
@@ -235,22 +238,100 @@ void save_user(const User* u, const char* file_name) {
 		return;
 	}
 
-	fprintf(file, "Имя: %s\n", u->name);
-	fprintf(file, "HP: щас:%d, было:%d\n", u->hp, u->max_hp);
-	fprintf(file, "Выносливость:щас:%d, было:%d\n", u->stamina, u->max_stamina);
-	fprintf(file, "Золото: %d\n", u->gold);
-	fprintf(file, "Время: %d день, %d час\n", current_day, current_hour);
+	fprintf(file, "Name: %s\n", u->name);
+	fprintf(file, "Max_HP: %d\n", u->max_hp);
+	fprintf(file, "HP: %d\n", u->hp);
+	fprintf(file, "Max_stamina: %d\n", u->max_stamina);
+	fprintf(file, "Stamina: %d\n", u->stamina);
+	fprintf(file, "Attac: %d\n", u->attack);
+	fprintf(file, "Defense: %d\n", u->defense);
+	fprintf(file, "Gold: %d\n", u->gold);
+	fprintf(file, "Relic: %d\n", u->relic);
+	fprintf(file, "День %d\n", day);
+	fprintf(file, "Час %d\n", hour);
 	fprintf(file, "Инвентарь:\n");
 	for (int num = 0; num < 10; num++)
 	{
-		fprintf(file, "%d слот -- %s \n", num + 1, item_names[u->inventory[num]]);
+		fprintf(file, "%d слот -- %s\n", num + 1, item_names[u->inventory[num]]);
 	}
 	fprintf(file, "Убито чудовищ: %d\n",u->stats.kils);
 	fprintf(file, "Убито босов: %d\n", u->stats.kilsB);
 	fprintf(file, "Добыто ресурсов: %d\n", u->stats.res);
-	fprintf(file, "Найдено реликвий: %d\n", u->stats.find_relic);
+	fprintf(file, "Найдено аптечек %d\n", u->stats.heal);
 	fprintf(file, "Max км от дома: %d\n", u->stats.max_flor);
+	fprintf(file, "Пройдено шагов: %d\n", u->stats.step);
+	fprintf(file, "Max нанесённый урон: %d\n", u->stats.max_damag_to_m);
+	fprintf(file, "Max полученный урон: %d\n", u->stats.max_damag_to_u);
+	fprintf(file, "Max время на этаже: %d\n", u->stats.max_sec_flor);
+	fprintf(file, "Общее время в игре %d\n", u->stats.max_sec_game);
 
 	fclose(file);
 	printf("Персонаж и статистика сохранены в %s!\n", file_name);
+}
+
+User* load_user(User* curr_u, int* day, int* hour) {
+	char file_name[100];
+	printf("Введи имя файла сохранения (например, save_Ivan_d1_h8.txt): ");
+	while (getchar() != '\n');
+	fgets(file_name, sizeof(file_name), stdin);
+	file_name[strcspn(file_name, "\n")] = '\0';
+
+	FILE* file = fopen(file_name, "r");
+	if (file == NULL) {
+		printf("Файл '%s' не найден! Загрузка отменена.\n", file_name);
+		return curr_u;
+	}
+
+	if (curr_u != NULL) {
+		free_u(curr_u);
+	}
+
+	User* u = (User*)calloc(1, sizeof(User));
+	if (u == NULL) {
+		printf("Ошибка выделения памяти!\n");
+		fclose(file);
+		return NULL;
+	}
+
+	fscanf(file, "Name: %31[^\n]\n", u->name);
+	fscanf(file, "Max_HP: %d\n", &u->max_hp);
+	fscanf(file, "HP: %d\n", &u->hp);
+	fscanf(file, "Max_stamina: %d\n", &u->max_stamina);
+	fscanf(file, "Stamina: %d\n", &u->stamina);
+	fscanf(file, "Attac: %d\n", &u->attack);
+	fscanf(file, "Defense: %d\n", &u->defense);
+	fscanf(file, "Gold: %d\n", &u->gold);
+	fscanf(file, "Relic: %d\n", &u->relic);
+	fscanf(file, "День %d\n", day);
+	fscanf(file, "Час %d\n", hour);
+	fscanf(file, "Инвентарь:\n");
+	for (int num = 0; num < 10; num++) {
+		int slot;
+		char loaded_item[30];
+		fscanf(file, "%d слот -- %29[^\n]\n", &slot, loaded_item);
+		u->inventory[num] = 0;
+		for (int id = 0; id < 12; id++) {
+			if (strcmp(loaded_item, item_names[id]) == 0) {
+				u->inventory[num] = id;
+				break;
+			}
+		}
+	}
+	fscanf(file, "Убито чудовищ: %d\n", &u->stats.kils);
+	fscanf(file, "Убито босов: %d\n", &u->stats.kilsB);
+	fscanf(file, "Добыто ресурсов: %d\n", &u->stats.res);
+	fscanf(file, "Найдено аптечек %d\n", &u->stats.heal);
+	fscanf(file, "Max км от дома: %d\n", &u->stats.max_flor);
+	fscanf(file, "Пройдено шагов: %d\n", &u->stats.step);
+	fscanf(file, "Max нанесённый урон: %d\n", &u->stats.max_damag_to_m);
+	fscanf(file, "Max полученный урон: %d\n", &u->stats.max_damag_to_u);
+	fscanf(file, "Max время на этаже: %d\n", &u->stats.max_sec_flor);
+	fscanf(file, "Общее время в игре %d\n", &u->stats.max_sec_game);
+
+	u->userH = 1;
+	u->userW = 1;
+
+	fclose(file);
+	printf("Персонаж %s успешно загружен! (День %d, %d:00)\n", u->name, *day, *hour);
+	return u;
 }

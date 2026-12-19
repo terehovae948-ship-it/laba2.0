@@ -21,7 +21,8 @@
 	 Write_diary,
 	 NPC_were,
 	 Trip,
-	 Save_user
+	 Save_user,
+	 Load_user
 };
 
 extern int current_day;

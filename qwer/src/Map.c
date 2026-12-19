@@ -200,6 +200,7 @@ void adventure(User* u, int* current_day, int* current_hour) {
 				}
 
 				target->is_alive = 0;
+				u->stats.heal += 1;
 				printf("Ты съел целебную траву! +20 HP.\n");
 
 			}
@@ -213,6 +214,7 @@ void adventure(User* u, int* current_day, int* current_hour) {
 						target->is_alive = 0;
 						printf("Ура, объект сломлен!\n");
 						add_item_to_inventory(u, target->drop_item_id);
+						u->stats.res += 1;
 						if (target->type == 1) {
 							tree += 1;
 						}
@@ -227,12 +229,18 @@ void adventure(User* u, int* current_day, int* current_hour) {
 					if (hurt < 1) {
 						hurt = 1;
 					}
+					if (u->stats.max_damag_to_m < hurt) {
+						u->stats.max_damag_to_m = hurt;
+					}
 					target->hp -= hurt;
 					printf("Ты нанёс монстру %d урона!\n", hurt);
 
 					hurt = target->attack - (u->defense / 2);
 					if (hurt < 1) {
 						hurt = 1;
+					}
+					if (u->stats.max_damag_to_u < hurt) {
+						u->stats.max_damag_to_u = hurt;
 					}
 					u->hp -= hurt;
 					printf("Но и он нанёс тебе %d урона...\n", hurt);
@@ -246,6 +254,7 @@ void adventure(User* u, int* current_day, int* current_hour) {
 							add_item_to_inventory(u, target->drop_item_id);
 							s_reward += 1;
 							kill += 1;
+							u->stats.kilsB += 1;
 							for (int h = 0; h < m.height; h++) {
 								for (int w = 0; w < m.width; w++) {
 									if (m.maap[h][w] == 'X') {
@@ -258,6 +267,7 @@ void adventure(User* u, int* current_day, int* current_hour) {
 							printf("Ура, монстр побеждён!\n");
 							u->gold += 20;
 							kill += 1;
+							u->stats.kils += 1;
 							if (rand() % 100 < 10) {
 								printf("АФИГЕТЬ! Ты нашёл в шкуре этого монстра неведомой красоты кристал! Повезло.\n");
 								add_item_to_inventory(u, 10);
@@ -280,6 +290,7 @@ void adventure(User* u, int* current_day, int* current_hour) {
 		else if (m.maap[nextH][nextW] != wall && m.maap[nextH][nextW] != 'X') {
 				u->userH = nextH;
 				u->userW = nextW;
+				u->stats.step += 1;
 				if (u->relic == Ring_of_stingy) {
 					u->stamina -= 2;
 				}
@@ -338,6 +349,7 @@ void adventure(User* u, int* current_day, int* current_hour) {
 	if (lose == 1) {
 		printf("О нет, ты свалился в обморок! Благо, добрые люди дотащили тебя домой, но половину твоего золота, увы, нет\n");
 	}
+	u->stats.max_flor = distanse;
 	free_(&m);
 	free_ent(entity);
 	save_adventure(u, *current_day, distanse, gold, rook, tree, reward, s_reward, kill);
