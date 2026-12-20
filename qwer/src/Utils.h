@@ -22,7 +22,8 @@
 	 NPC_were,
 	 Trip,
 	 Save_user,
-	 Load_user
+	 Load_user,
+	 Show_stats
 };
 
 extern int current_day;
@@ -35,4 +36,7 @@ void where_NPC(int hour);
 void skip_time(int* day, int* hour);
 void slepp(User* u, int* day, int* hour);
 void save_adventure(const User* u, int day, int floor, int gold, int rook, int tree, int reward, int s_reward, int kill);
+FILE* start_floor_log(const char* hero_name, int floor_num, time_t* floor_start_time);
+void write_floor_log(FILE* log_file, time_t floor_start_time, const char* format, ...);
+void close_floor_log(FILE* log_file);
 #endif

@@ -12,7 +12,7 @@
 void load_item_names();
 		
 
-int main()
+int main(int argc, char* argv[])
 {
 	srand((unsigned int)time(NULL));
 	int current_day = 1;
@@ -23,12 +23,16 @@ int main()
 	SetConsoleOutputCP(65001);
 	int user_action;
 	load_item_names();
+	if (argc > 1) {
+		u = load_user_from_file(u, argv[1], &current_day, &current_hour);
+	}
 
 	while (1)
 	{
 		printf("Привет, %s! Что же ты хочешь сделать?\n 0 - выход, 1 - создать перссонажа, 2 - карточка персонажа 3 - управлять временем, "
 			"4 - показать инвентарь\n 5 - поработать, 6 - положить предмет в инвентарь 7 - выбросить предмет из инвентаря "
-			"8 - уникальные находеи\n 9 - поиск по имени, 10 - записать в дневничок \n, 11 - Где НПС, 12 - отправится в приключение 13- bjrk\n", u->name);
+			"8 - уникальные находеи\n 9 - поиск по имени, 10 - записать в дневничок, 11 - Где НПС, 12 - отправится в приключение\n 13 - сохранить фермера, "
+			"14 - Загрузить фермера, 15 - показать статы фермера\n", u->name);
 		while (1) {
 			if (scanf("%d", &user_action) != 1) {
 				scanf("%*s");
@@ -118,6 +122,13 @@ int main()
 			}
 			u = load_user(u, &current_day, &current_hour);
 			session_start = time(NULL);
+			break;
+		case Show_stats:
+			if (u != NULL) {
+				u->stats.max_sec_game += (int)(time(NULL) - session_start);
+				session_start = time(NULL);
+			}
+			show_stats(u);
 			break;
 		default:
 			printf("Ты по-моему чё-то перепутал... \n");

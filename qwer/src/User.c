@@ -142,22 +142,30 @@ void find_item(const User* u) {
 	}
 }
 
+void show_stats(User* u) {
+	if (u == NULL) {
+		printf("Ты чьи статы собрался смотреть? Фермера-то не существует!\n");
+		return;
+	}
+	printf("\n========================================\n");
+	printf("ИТОГОВАЯ СТАТИСТИКА ФЕРМЕРА: %s\n", u->name);
+	printf("========================================\n");
+	printf("Убито чудовищ: %d\n", u->stats.kils);
+	printf("Убито боссов: %d\n", u->stats.kilsB);
+	printf("Добыто ресурсов: %d\n", u->stats.res);
+	printf("Найдено аптечек: %d\n", u->stats.heal);
+	printf("Max км от дома: %d\n", u->stats.max_flor);
+	printf("Пройдено шагов: %d\n", u->stats.step);
+	printf("Max нанесённый урон: %d\n", u->stats.max_damag_to_m);
+	printf("Max полученный урон: %d\n", u->stats.max_damag_to_u);
+	printf("Max время на этаже: %d сек.\n", u->stats.max_sec_flor);
+	printf("Общее время в игре: %d сек.\n", u->stats.max_sec_game);
+	printf("========================================\n");
+}
+
 void free_u(User* u) {
 	if (u != NULL) {
-		printf("\n========================================\n");
-		printf("ИТОГОВАЯ СТАТИСТИКА ФЕРМЕРА: %s\n", u->name);
-		printf("========================================\n");
-		printf("Убито чудовищ: %d\n", u->stats.kils);
-		printf("Убито боссов: %d\n", u->stats.kilsB);
-		printf("Добыто ресурсов: %d\n", u->stats.res);
-		printf("Найдено аптечек: %d\n", u->stats.heal);
-		printf("Max км от дома: %d\n", u->stats.max_flor);
-		printf("Пройдено шагов: %d\n", u->stats.step);
-		printf("Max нанесённый урон: %d\n", u->stats.max_damag_to_m);
-		printf("Max полученный урон: %d\n", u->stats.max_damag_to_u);
-		printf("Max время на этаже: %d сек.\n", u->stats.max_sec_flor);
-		printf("Общее время в игре: %d сек.\n", u->stats.max_sec_game);
-		printf("========================================\n");
+		show_stats(u);
 		free(u);
 		printf("Память структуры по адресу %p освобождена\n", (void*)u);
 	}
@@ -283,13 +291,7 @@ void save_user(const User* u, int day, int hour) {
 	printf("Персонаж и статистика сохранены в %s!\n", file_name);
 }
 
-User* load_user(User* curr_u, int* day, int* hour) {
-	char file_name[100];
-	printf("Введи имя файла сохранения (например, save_Ivan_d1_h8.txt): ");
-	while (getchar() != '\n');
-	fgets(file_name, sizeof(file_name), stdin);
-	file_name[strcspn(file_name, "\n")] = '\0';
-
+User* load_user_from_file(User* curr_u, const char* file_name, int* day, int* hour) {
 	FILE* file = fopen(file_name, "r");
 	if (file == NULL) {
 		printf("Файл '%s' не найден! Загрузка отменена.\n", file_name);
@@ -348,4 +350,14 @@ User* load_user(User* curr_u, int* day, int* hour) {
 	fclose(file);
 	printf("Персонаж %s успешно загружен! (День %d, %d:00)\n", u->name, *day, *hour);
 	return u;
+}
+
+User* load_user(User* curr_u, int* day, int* hour) {
+	char file_name[100];
+	printf("Введи имя файла сохранения (например, save_Ivan_d1_h8.txt): ");
+	while (getchar() != '\n');
+	fgets(file_name, sizeof(file_name), stdin);
+	file_name[strcspn(file_name, "\n")] = '\0';
+
+	return load_user_from_file(curr_u, file_name, day, hour);
 }

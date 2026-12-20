@@ -1,5 +1,9 @@
 #include <stdio.h>
 #include <string.h>
+#include <stdlib.h>
+#include <stdarg.h>
+#include <time.h>
+#include <direct.h>
 #include "Utils.h"
 #pragma warning(disable : 4996)
 
@@ -210,4 +214,53 @@ void save_adventure(const User* u, int day, int floor, int gold, int rook, int t
 
 
 	fclose(diary);
+}
+
+FILE* start_floor_log(const char* hero_name, int floor_num, time_t* floor_start_time) {
+	_mkdir("logs");
+
+	*floor_start_time = time(NULL);
+	struct tm* tm_info = localtime(floor_start_time);
+
+	char time_str[32];
+
+	strftime(time_str, sizeof(time_str), "%Y-%m-%d_%H-%M-%S", tm_info);
+
+	char safe_name[32];
+	strncpy(safe_name, hero_name, sizeof(safe_name) - 1);
+	safe_name[sizeof(safe_name) - 1] = '\0';
+	for (int i = 0; safe_name[i] != '\0'; i++) {
+		if (safe_name[i] == ' ') safe_name[i] = '_';
+	}
+
+	char file_path[150];
+	snprintf(file_path, sizeof(file_path), "logs/%s_%s_Floor%d.txt", time_str, safe_name, floor_num);
+
+	FILE* file = fopen(file_path, "w");
+	if (file == NULL) {
+		printf("Не удалось создать файл лога %s\n", file_path);
+	}
+	return file;
+}
+
+void write_floor_log(FILE* log_file, time_t floor_start_time, const char* format, ...) {
+	if (log_file == NULL) return;
+
+	int elapsed = (int)(time(NULL) - floor_start_time);
+	int minutes = elapsed / 60;
+	int seconds = elapsed % 60;
+	fprintf(log_file, "%02d:%02d ", minutes, seconds);
+	va_list args;
+	va_start(args, format);
+	vfprintf(log_file, format, args);
+	va_end(args);
+
+	fprintf(log_file, "\n");
+	fflush(log_file);
+}
+
+void close_floor_log(FILE* log_file) {
+	if (log_file != NULL) {
+		fclose(log_file);
+	}
 }

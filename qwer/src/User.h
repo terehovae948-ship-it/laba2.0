@@ -42,9 +42,11 @@ void case_5(User* u);
 void case_6(const User* u);
 void find_item(const User* u);
 User* create_user(User* curr_u);
+void show_stats(User* u);
 void free_u(User* u);
 void user_card(const User* u, int day, int hour);
 void add_item_to_inventory(User* u, int item_id);
 void save_user(const User* u, int day, int hour);
+User* load_user_from_file(User* curr_u, const char* file_name, int* day, int* hour);
 User* load_user(User* curr_u, int* day, int* hour);
 #endif

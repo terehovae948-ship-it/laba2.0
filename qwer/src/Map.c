@@ -127,10 +127,12 @@ void adventure(User* u, int* current_day, int* current_hour) {
 	int kill = 0;
 
 	time_t floor_start = time(NULL);
+	FILE* floor_log = NULL;
 
 	while (game == 1) {
 		if (needNewMap == 1) {
 			free_ent(entity);
+			close_floor_log(floor_log);
 			create(&m, u);
 			if (distanse % 3 == 0) {
 				for (int h = 0; h < m.height; h++) {
@@ -143,6 +145,8 @@ void adventure(User* u, int* current_day, int* current_hour) {
 			}
 			entity = create_ent(m.height, m.width, m.location, &ent_count, distanse);
 			floor_start = time(NULL);
+			floor_log = start_floor_log(u->name, distanse, &floor_start);
+			write_floor_log(floor_log, floor_start, "Появились на клетке (%d, %d)", u->userH, u->userW);
 			needNewMap = 0;
 		}
 
@@ -173,21 +177,28 @@ void adventure(User* u, int* current_day, int* current_hour) {
 		int nextH = u->userH;
 		int nextW = u->userW;
 
+		const char* dir_name = NULL;
 		if (way == 'w' || way == 'W') {
 			nextH--;
+			dir_name = "север";
 		}
 		if (way == 'a' || way == 'A') {
 			nextW--;
+			dir_name = "запад";
 		}
 		if (way == 's' || way == 'S') {
 			nextH++;
+			dir_name = "юг";
 		}
 		if (way == 'd' || way == 'D') {
 			nextW++;
+			dir_name = "восток";
 		}
 
 		if ((way == 'q' || way == 'Q') && m.maap[u->userH][u->userW] == fier) {
+			write_floor_log(floor_log, floor_start, "Завершили поход у костра и вернулись домой");
 			game = 0;
+			break;
 		}
 
 		Entity* target = ent_at(entity, ent_count, nextH, nextW);
@@ -195,6 +206,7 @@ void adventure(User* u, int* current_day, int* current_hour) {
 			if (target->type == Ent_heal) {
 				u->hp += 20;
 				u->stamina += 20;
+				write_floor_log(floor_log, floor_start, "Подобрана целебная трава");
 				if (u->hp > u->max_hp) {
 					u->hp = u->max_hp;
 				}
@@ -218,6 +230,7 @@ void adventure(User* u, int* current_day, int* current_hour) {
 						printf("Ура, объект сломлен!\n");
 						add_item_to_inventory(u, target->drop_item_id);
 						u->stats.res += 1;
+						write_floor_log(floor_log, floor_start, "Добыт ресурс: %s", item_names[target->drop_item_id]);
 						if (target->type == 1) {
 							tree += 1;
 						}
@@ -258,6 +271,7 @@ void adventure(User* u, int* current_day, int* current_hour) {
 							s_reward += 1;
 							kill += 1;
 							u->stats.kilsB += 1;
+							write_floor_log(floor_log, floor_start, "Побеждён Босс этажа! Получено %d золота и %s", 100 * distanse, item_names[target->drop_item_id]);
 							for (int h = 0; h < m.height; h++) {
 								for (int w = 0; w < m.width; w++) {
 									if (m.maap[h][w] == 'X') {
@@ -271,6 +285,7 @@ void adventure(User* u, int* current_day, int* current_hour) {
 							u->gold += 20;
 							kill += 1;
 							u->stats.kils += 1;
+							write_floor_log(floor_log, floor_start, "Побеждён монстр, получено 20 золота");
 							if (rand() % 100 < 10) {
 								printf("АФИГЕТЬ! Ты нашёл в шкуре этого монстра неведомой красоты кристал! Повезло.\n");
 								add_item_to_inventory(u, 10);
@@ -285,6 +300,7 @@ void adventure(User* u, int* current_day, int* current_hour) {
 				lose = 1;
 				u->gold = u->gold / 2;
 				u->hp = 10;
+				write_floor_log(floor_log, floor_start, "Персонаж потерял сознание и был эвакуирован домой");
 				continue;
 			}
 			_getch();
@@ -294,6 +310,7 @@ void adventure(User* u, int* current_day, int* current_hour) {
 				u->userH = nextH;
 				u->userW = nextW;
 				u->stats.step += 1;
+				write_floor_log(floor_log, floor_start, "Шаг на %s (клетка %d, %d)", dir_name, u->userH, u->userW);
 				if (u->relic == Ring_of_stingy) {
 					u->stamina -= 2;
 				}
@@ -305,6 +322,7 @@ void adventure(User* u, int* current_day, int* current_hour) {
 					lose = 1;
 					u->gold = u->gold / 2;
 					u->hp = 10;
+					write_floor_log(floor_log, floor_start, "Персонаж потерял сознание и был эвакуирован домой");
 					continue;
 				}
 		}
@@ -332,6 +350,7 @@ void adventure(User* u, int* current_day, int* current_hour) {
 					game = 0;
 					lose = 1;
 					u->gold = u->gold / 2;
+					write_floor_log(floor_log, floor_start, "Персонаж потерял сознание и был эвакуирован домой");
 					continue;
 				}
 				if (m.location == 1) {
@@ -346,6 +365,7 @@ void adventure(User* u, int* current_day, int* current_hour) {
 				else {
 					u->gold += coefficient_gold * distanse;
 				}
+				write_floor_log(floor_log, floor_start, "Переход на следующий уровень (этаж %d)", distanse + 1);
 				distanse++;
 				needNewMap = 1;
 				if (rand() % 100 < 100) {
